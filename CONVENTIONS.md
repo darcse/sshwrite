@@ -18,6 +18,24 @@ Scrivener 영감의 개인 창작 글쓰기 앱. 소설·가사 작성을 위한
 
 ---
 
+## 영역
+
+영역: 개인
+
+---
+
+## 적용 스택 규칙
+
+stacks/tailwind.md, stacks/supabase.md, stacks/ai-api.md
+
+---
+
+## 회고 등급
+
+회고 등급: light
+
+---
+
 ## 폴더 구조
 
 ```
@@ -48,8 +66,7 @@ sshwrite/
 │   ├── idea.json
 │   └── bugs.json
 ├── .env.local
-├── CLAUDE.md
-├── HARNESS.md
+├── AGENTS.md · CLAUDE.md · HARNESS.md
 └── CONVENTIONS.md
 ```
 

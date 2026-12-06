@@ -1,0 +1,16 @@
+{
+  "id": "T-001",
+  "feature_id": "",
+  "reason": "",
+  "origin": "",
+  "review": "",
+  "goal": "",
+  "context": "",
+  "scope": {
+    "in": [],
+    "out": []
+  },
+  "done": [],
+  "status": "todo",
+  "result": ""
+}
