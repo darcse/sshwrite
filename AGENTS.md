@@ -73,6 +73,7 @@ alwaysApply: true
 - 환경변수는 .env.local 사용, 절대 하드코딩 금지
 - `.env*`는 커밋하지 않는다. 시크릿 키(service role, AI API 등)는 서버 전용이며 `NEXT_PUBLIC_`을 붙이지 않는다
 - 스택별 규칙(Tailwind, Supabase, AI API 등)은 `stacks/*.md`를 따른다
+- 디자인 기준이 필요하면 `~/vibe/design-library/INDEX.md`로 고른 뒤 `designs/<slug>.md` 또는 `custom/<이름>.md`를 프로젝트 루트 `DESIGN.md`로 복사해 쓴다. 원본은 고치지 않고 프로젝트용 수정은 복사본에서 한다
 - 버그는 증상이 드러난 곳이 아니라 처음 잘못된 지점에서 고친다. 그 상태가 정상적으로 생길 수 있는 경우가 아니면 가드·재시도·에러 삼키기로 덮지 않는다
 
 ---
