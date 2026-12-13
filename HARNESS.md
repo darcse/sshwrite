@@ -52,7 +52,7 @@ JW 요청 → Claude(플래너)가 TASK.json 작성 → Cursor 구현 → "확�
 2. **Claude(플래너)** — 레포의 TASK.json에 작업 지시를 쓴다. 새 기능이면 feature_list에도 항목을 추가한다. SQL이 필요하면 Claude(플래너)가 작성·실행하고, 실행한 SQL 전문을 `docs/sql/{YYMMDD}_{task id}.sql`에 저장한다. 파괴적 SQL은 AGENTS.md 절대 규칙에 따라 JW 확인 후 실행한다.
 3. **Cursor** — "TASK.json 읽고 구현해" 요청으로 구현하고 status/result만 갱신한다.
 4. **Claude(플래너)** — result와 git diff를 검토한다. scope 이탈, 중복·불필요한 복잡도, 죽은 코드를 본다. 이상 없으면(Claude Code·Orca 모드) 직접 커밋·푸시하고 커밋 해시와 함께 JW에게 사후 보고한다.
-5. **JW** — 브라우저에서 동작을 직접 확인한다. (자동 브라우저 테스트는 AGENTS.md 절대 규칙을 따른다)
+5. **JW** — 브라우저에서 동작을 직접 확인한다. (에이전트의 브라우저 테스트는 AGENTS.md 절대 규칙을 따른다)
 6. **Claude(플래너)** — 확인된 feature의 passes를 변경하고 파일을 다시 읽어 저장을 확인한 뒤 (Claude Code·Orca 모드) 커밋·푸시한다. 챗 모드의 passes 변경분은 다음 작업의 커밋에 함께 담긴다.
 
 문제가 있으면 새 TASK.json(수정 작업)으로 넘긴다.
