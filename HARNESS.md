@@ -1,5 +1,7 @@
 # HARNESS.md — 하네스 운용 규칙
 
+> 이 문서의 "플래너(팀장)"는 메인 에이전트 역할이다. 기본은 Claude이며, 다른 모델(GPT·Gemini 등)이 메인이면 그 모델이 플래너 규칙을 따른다.
+
 ## 하네스 파일 구조
 
 | 파일 | 역할 |
@@ -31,29 +33,29 @@
 
 플래너 환경에 따라 커밋 방식만 다르다. TASK.json 작성, feature_list·passes 변경, SQL 실행, 검토는 두 모드 모두 플래너가 직접 한다.
 
-| | Claude Code + Orca | Claude 챗 |
+| | CLI 모드 (Claude Code·Codex CLI 등, Orca 포함) | 챗 모드 |
 |---|---|---|
 | 플래너의 git | 가능 | 불가 |
 | TASK.json `auto_commit`·`commit_message` | 쓰지 않는다(필드 없음) | 반드시 쓴다 |
 | 커밋·푸시 주체 | 플래너. 검토 후 직접, 사후 보고 | Cursor. `auto_commit` 기준 |
 | Cursor·워커의 git | 금지 | `auto_commit`을 따른다 |
 
-`auto_commit` 필드를 빠뜨리면 Cursor는 커밋하지 않는다. 아래 개발 흐름의 커밋 단계는 Claude Code·Orca 모드 기준이고, 챗 모드는 "챗 모드 커밋"을 따른다.
+`auto_commit` 필드를 빠뜨리면 Cursor는 커밋하지 않는다. 아래 개발 흐름의 커밋 단계는 CLI 모드 기준이고, 챗 모드는 "챗 모드 커밋"을 따른다.
 
 ---
 
 ## 개발 흐름
 
 ```
-JW 요청 → Claude(플래너)가 TASK.json 작성 → Cursor 구현 → "확인해줘"로 Claude가 result·diff 검토 → Claude 커밋·푸시 후 JW에게 사후 보고 → JW 동작 확인 → Claude가 passes 변경·커밋·푸시
+JW 요청 → 플래너가 TASK.json 작성 → Cursor 구현 → "확인해줘"로 플래너가 result·diff 검토 → 플래너 커밋·푸시 후 JW에게 사후 보고 → JW 동작 확인 → 플래너가 passes 변경·커밋·푸시
 ```
 
 1. **JW** — 요구사항을 말한다.
-2. **Claude(플래너)** — 레포의 TASK.json에 작업 지시를 쓴다. 새 기능이면 feature_list에도 항목을 추가한다. SQL이 필요하면 Claude(플래너)가 작성·실행하고, 실행한 SQL 전문을 `docs/sql/{YYMMDD}_{task id}.sql`에 저장한다. 파괴적 SQL은 AGENTS.md 절대 규칙에 따라 JW 확인 후 실행한다.
+2. **플래너** — 레포의 TASK.json에 작업 지시를 쓴다. 새 기능이면 feature_list에도 항목을 추가한다. SQL이 필요하면 플래너가 작성·실행하고, 실행한 SQL 전문을 `docs/sql/{YYMMDD}_{task id}.sql`에 저장한다. 파괴적 SQL은 AGENTS.md 절대 규칙에 따라 JW 확인 후 실행한다.
 3. **Cursor** — "TASK.json 읽고 구현해" 요청으로 구현하고 status/result만 갱신한다.
-4. **Claude(플래너)** — result와 git diff를 검토한다. scope 이탈, 중복·불필요한 복잡도, 죽은 코드를 본다. 이상 없으면(Claude Code·Orca 모드) 직접 커밋·푸시하고 커밋 해시와 함께 JW에게 사후 보고한다.
+4. **플래너** — result와 git diff를 검토한다. scope 이탈, 중복·불필요한 복잡도, 죽은 코드를 본다. 이상 없으면(CLI 모드) 직접 커밋·푸시하고 커밋 해시와 함께 JW에게 사후 보고한다.
 5. **JW** — 브라우저에서 동작을 직접 확인한다. (에이전트의 브라우저 테스트는 AGENTS.md 절대 규칙을 따른다)
-6. **Claude(플래너)** — 확인된 feature의 passes를 변경하고 파일을 다시 읽어 저장을 확인한 뒤 (Claude Code·Orca 모드) 커밋·푸시한다. 챗 모드의 passes 변경분은 다음 작업의 커밋에 함께 담긴다.
+6. **플래너** — 확인된 feature의 passes를 변경하고 파일을 다시 읽어 저장을 확인한 뒤 (CLI 모드) 커밋·푸시한다. 챗 모드의 passes 변경분은 다음 작업의 커밋에 함께 담긴다.
 
 문제가 있으면 새 TASK.json(수정 작업)으로 넘긴다.
 
@@ -81,16 +83,16 @@ TASK 작성(review 지정) → JW에게 한 줄 알림 → 워커 구현 → 검
 
 ## Orca 워커 운용 (Orca를 사용할 경우에만 적용)
 
-Orca를 쓰지 않으면 위 개발 흐름(Claude 플래너 → Cursor 구현)을 그대로 따른다. Orca를 쓰면 Claude(메인)가 `orchestration worker-start`로 워커를 띄워 작업을 나눈다.
+Orca를 쓰지 않으면 위 개발 흐름(플래너 → Cursor 구현)을 그대로 따른다. Orca를 쓰면 플래너가 `orchestration worker-start`로 워커를 띄워 작업을 나눈다.
 
 | 에이전트 | 역할 |
 |----------|------|
-| Claude (팀장) | TASK.json·feature_list 작성, Supabase SQL 작성·실행, 워커 호출, 워커 결과·diff 검토, scope 이탈 확인, passes 변경, 최종 검수, 커밋·푸시 |
+| 플래너 (팀장, 기본 Claude) | TASK.json·feature_list 작성, Supabase SQL 작성·실행, 워커 호출, 워커 결과·diff 검토, scope 이탈 확인, passes 변경, 최종 검수, 커밋·푸시 |
 | Cursor (구현) | TASK.json 스펙 기반 핵심 기능·코드 작성 |
 | Codex (리뷰) | 작성된 코드의 로직·버그 검수(diff 리뷰), 디버깅, 복잡 로직 리팩토링. 조사·검수는 근거로 파일:라인을 붙인 보고서로 낸다 |
 | Antigravity (조사·검증) | 외부 자료·레퍼런스 조사, UI·화면 동작 검수, README.md 등 문서화. 구현은 맡기지 않는다 |
 
-위 분담은 기본값이다. 작업 성격이나 상황에 따라 예외가 있을 수 있고, 예외는 Claude가 판단해 JW에게 알린 뒤 적용한다.
+위 분담은 기본값이다. 작업 성격이나 상황에 따라 예외가 있을 수 있고, 예외는 플래너가 판단해 JW에게 알린 뒤 적용한다.
 
 - 워커는 작업 1건마다 새로 띄운다. 같은 TASK 안의 후속 지시는 같은 워커에 `send`로 보낸다.
 - 예외: 같은 `feature_id`를 이어서 고치는 새 TASK는 직전 구현 워커에 `send`로 보낼 수 있다. 조건은 ① 직전 TASK가 커밋까지 끝났을 것 ② 새 TASK.json을 보관·작성한 뒤 "TASK.json을 새로 읽고, 이전 TASK의 scope·done은 잊고 시작하라"고 지시할 것. 다른 feature로 넘어가거나 워커가 이전 지시와 섞인 답을 내면 새로 띄운다. 검수 워커는 이 예외 없이 매번 새로 띄운다.
@@ -98,9 +100,9 @@ Orca를 쓰지 않으면 위 개발 흐름(Claude 플래너 → Cursor 구현)�
 - 같은 작업 트리를 쓰므로 코드를 수정하는 워커는 동시에 1개만 돌린다. 빌드·타입·린트 검사 대상 파일로 만드는 시안도 코드 수정으로 본다.
 - worktree는 만들지 않는다. `--worktree current`를 쓴다.
 - 워커 지시문은 읽을 문서, 수정 가능 파일, 금지 사항(dev 서버·build·commit·push·브라우저 조작), 검증(`npx tsc --noEmit`, `npm run lint`), 보고 형식을 포함한다. JW가 브라우저 확인을 지시한 건은 지시문에 에고 라이트 허용과 확인 대상을 적는다.
-- 워커 보고는 그대로 믿지 않는다. Claude가 코드와 diff로 확인한 뒤 판단한다.
-- 한 줄 수정 같은 작은 작업은 워커 없이 Claude가 직접 한다.
-- 워커의 `git commit`·`push`는 금지한다. 커밋·푸시는 Claude가 검토 후 하고 JW에게 사후 보고한다.
+- 워커 보고는 그대로 믿지 않는다. 플래너가 코드와 diff로 확인한 뒤 판단한다.
+- 한 줄 수정 같은 작은 작업은 워커 없이 플래너가 직접 한다.
+- 워커의 `git commit`·`push`는 금지한다. 커밋·푸시는 플래너가 검토 후 하고 JW에게 사후 보고한다.
 - 이미 열려 있는 채팅 창에는 지시를 넣을 수 없다. 터미널 창은 `worker-start --terminal <핸들>`로 이어붙일 수 있다.
 
 ---
