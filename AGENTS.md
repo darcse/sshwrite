@@ -22,7 +22,7 @@ alwaysApply: true
 
 1. `git pull` — 다른 기기·에이전트의 최신 커밋을 받는다. 작업 트리가 더럽거나 충돌하면 강제하지 말고 JW에게 보고한다
 2. `HANDOFF.md` — 직전 세션의 스냅샷(현재 상태·결정·주의사항·다음 첫 액션). 있으면 가장 먼저 읽고, 코드 전체를 훑지 않는다. 없으면 건너뛴다
-3. `HARNESS.md` — 하네스 운용 규칙
+3. `HARNESS.md` — 하네스 운용 규칙. Claude Code는 CLAUDE.md import로 이미 읽은 상태이므로 다시 읽지 않는다
 4. `CONVENTIONS.md` — 프로젝트 스택 및 도메인 규칙. `하네스 예외` 절이 있으면 AGENTS.md·HARNESS.md와 충돌할 때 그 절이 우선한다
 5. `stacks/*.md` — CONVENTIONS.md의 `적용 스택 규칙`에 나열된 파일만
 6. `TASK.json`과 `docs/tasks/`의 최근 파일 — 현재·이전 작업 내용. `status`가 `in_progress`면 이어받고, `todo`면 착수한다. `done`·`blocked`면 HANDOFF.md의 "다음 첫 액션"을 따르고, 없으면 JW에게 다음 작업을 묻는다
@@ -67,7 +67,7 @@ alwaysApply: true
 - TypeScript 사용, any 타입 지양
 - 컴포넌트는 named export 사용
 - 서버 컴포넌트 우선, 필요할 때만 `use client`
-- 환경변수는 .env.local 사용, 절대 하드코딩 금지
+- 환경변수는 .env.local에 두고 코드에 하드코딩하지 않는다
 - `.env*`는 커밋하지 않는다. 시크릿 키(service role, AI API 등)는 서버 전용이며 `NEXT_PUBLIC_`을 붙이지 않는다
 - 스택별 규칙(Tailwind, Supabase, AI API 등)은 `stacks/*.md`를 따른다
 - 디자인 기준이 필요하면 `~/vibe/common/design-library/INDEX.md`로 고른 뒤 `designs/<slug>.md` 또는 `custom/<이름>.md`를 프로젝트 루트 `DESIGN.md`로 복사해 쓴다. 원본은 고치지 않고 프로젝트용 수정은 복사본에서 한다
