@@ -1,6 +1,6 @@
 # stacks/ai-api.md — AI API 호출 규칙
 
-- 모든 API 호출은 반드시 try/catch로 감싼다
+- 모든 API 호출은 try/catch로 감싼다
 - API 응답 JSON 파싱 실패 시 에러 메시지 노출
 - Gemini 응답이 markdown 코드블록으로 감싸진 경우 파싱 전 제거 처리
 - `withRetry` 헬퍼로 429/503 에러 처리

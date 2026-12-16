@@ -36,7 +36,7 @@
 | | CLI 모드 (Claude Code·Codex CLI 등, Orca 포함) | 챗 모드 |
 |---|---|---|
 | 플래너의 git | 가능 | 불가 |
-| TASK.json `auto_commit`·`commit_message` | 쓰지 않는다(필드 없음) | 반드시 쓴다 |
+| TASK.json `auto_commit`·`commit_message` | 쓰지 않는다(필드 없음) | 쓴다 |
 | 커밋·푸시 주체 | 플래너. 검토 후 직접, 사후 보고 | Cursor. `auto_commit` 기준 |
 | Cursor·워커의 git | 금지 | `auto_commit`을 따른다 |
 
@@ -55,7 +55,7 @@ JW 요청 → 플래너가 TASK.json 작성 → Cursor 구현 → "확인해줘"
 3. **Cursor** — "TASK.json 읽고 구현해" 요청으로 구현하고 status/result만 갱신한다.
 4. **플래너** — result와 git diff를 검토한다. scope 이탈, 중복·불필요한 복잡도, 죽은 코드를 본다. 이상 없으면(CLI 모드) 직접 커밋·푸시하고 커밋 해시와 함께 JW에게 사후 보고한다.
 5. **JW** — 브라우저에서 동작을 직접 확인한다. (에이전트의 브라우저 테스트는 AGENTS.md 절대 규칙을 따른다)
-6. **플래너** — 확인된 feature의 passes를 변경하고 파일을 다시 읽어 저장을 확인한 뒤 (CLI 모드) 커밋·푸시한다. 챗 모드의 passes 변경분은 다음 작업의 커밋에 함께 담긴다.
+6. **플래너** — 확인된 feature의 passes를 변경하고 (CLI 모드) 커밋·푸시한다. 챗 모드의 passes 변경분은 다음 작업의 커밋에 함께 담긴다.
 
 문제가 있으면 새 TASK.json(수정 작업)으로 넘긴다.
 
@@ -120,7 +120,7 @@ AGENTS.md의 `필수 시작 절차`를 따른다. 이 문서에 같은 절차를
 - 수정할 파일을 작업 전 한 줄로 요약한다.
 - 작업 중 발견한 버그나 개선점은 즉시 고치지 않고 result에 보고한다. BUG 항목 추가는 플래너가 한다.
 - passes는 변경하지 않는다.
-- `auto_commit` 필드가 없으면 `git add`·`commit`·`push`를 하지 않는다.
+- 커밋·푸시는 AGENTS.md `Task handoff`의 auto_commit 규칙을 따른다.
 - 지시보다 나은 설계나 놓친 리스크가 보이면 반박하고 대안을 제안한다.
 
 ---
@@ -132,7 +132,7 @@ AGENTS.md의 `필수 시작 절차`를 따른다. 이 문서에 같은 절차를
 - JW: feature_list steps를 브라우저에서 직접 확인한다.
 - "잘 될 것 같다"는 passes: true 사유가 안 된다. steps 전체가 통과하고 JW가 확인한 경우에만 true로 바꾼다.
 - 하나라도 실패하면 passes: false를 유지한다.
-- passes 변경은 파일에 직접 저장한 뒤 다시 읽어 반드시 확인한다.
+- passes 변경은 파일에 직접 저장하고, 커밋 diff에 해당 줄이 있는지로 확인한다.
 
 ---
 
@@ -143,7 +143,7 @@ TASK.json의 done에 따른다. 로직이나 구조를 건드리는 작업은 �
 1. `npx tsc --noEmit` — 타입 오류 확인
 2. `npm run lint` — 린트 에러 확인
 
-구조가 크게 바뀐 작업은 `npm run build:check`(.next-buildcheck, 실행 중 dev의 .next를 덮지 않음)를 추가한다. `npm run build`는 쓰지 않는다.
+구조가 크게 바뀐 작업은 `npm run build:check`(.next-buildcheck, 실행 중 dev의 .next를 덮지 않음)를 추가한다.
 
 실패 시: 스스로 수정 후 재시도(최대 3회). 같은 가정에 기댄 수정이 2번 실패하면 다음 수정 전에 그 가정을 한 문장으로 적고 먼저 검증한다. 3회 실패하면 result에 원인·시도 내용·검증한 가정을 적고 status를 blocked로 둔다.
 
@@ -154,7 +154,7 @@ TASK.json의 done에 따른다. 로직이나 구조를 건드리는 작업은 �
 1. TASK.json의 status를 done으로, result에 변경 요약·건너뛴 항목과 이유·검증 결과·`git diff --stat` 요약을 기록한다.
 2. 테스트 루프 통과를 확인한다.
 3. 기능 단위 완료·기기/에이전트 전환 시점이면 HANDOFF.md를 덮어쓴다(TASK.json 갱신 후, AGENTS.md `세션 인계`). 작업 도중 중단이 아니면 매번 쓰지 않는다.
-4. 커밋·푸시(HANDOFF.md 포함): `auto_commit` 필드가 없으면 하지 않는다(플래너가 검토 후 한다). 있으면 auto_commit 기준을 따른다.
+4. 커밋·푸시(HANDOFF.md 포함): AGENTS.md `Task handoff`의 auto_commit 규칙을 따른다.
 5. 지식 아카이브 제출 대상인지 판단한다(AGENTS.md `지식 아카이브`). 볼트에만 쓰며 프로젝트 파일은 바꾸지 않는다.
 
 ---
