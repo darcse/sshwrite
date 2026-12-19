@@ -51,10 +51,10 @@ JW 요청 → 플래너가 TASK.json 작성 → Cursor 구현 → "확인해줘"
 ```
 
 1. **JW** — 요구사항을 말한다.
-2. **플래너** — 레포의 TASK.json에 작업 지시를 쓴다. 새 기능이면 feature_list에도 항목을 추가한다. SQL이 필요하면 플래너가 작성·실행하고, 실행한 SQL 전문을 `docs/sql/{YYMMDD}_{task id}.sql`에 저장한다. 파괴적 SQL은 AGENTS.md 절대 규칙에 따라 JW 확인 후 실행한다.
+2. **플래너** — 레포의 TASK.json에 작업 지시를 쓴다. 새 기능이면 feature_list에도 항목을 추가한다. SQL이 필요하면 플래너가 작성·실행하고, 실행한 SQL 전문을 `docs/sql/{YYMMDD}_{task id}.sql`에 저장한다.
 3. **Cursor**(또는 플래너 직접, 아래 `직접 구현과 위임`) — "TASK.json 읽고 구현해" 요청으로 구현하고 status/result만 갱신한다.
 4. **플래너** — result와 git diff를 검토한다. scope 이탈, 중복·불필요한 복잡도, 죽은 코드를 본다. 이상 없으면(CLI 모드) 직접 커밋·푸시하고 커밋 해시와 함께 JW에게 사후 보고한다.
-5. **JW** — 브라우저에서 동작을 직접 확인한다. (에이전트의 브라우저 테스트는 AGENTS.md 절대 규칙을 따른다)
+5. **JW** — 브라우저에서 동작을 직접 확인한다.
 6. **플래너** — 확인된 feature의 passes를 변경하고 (CLI 모드) 커밋·푸시한다. 챗 모드의 passes 변경분은 다음 작업의 커밋에 함께 담긴다.
 
 문제가 있으면 새 TASK.json(수정 작업)으로 넘긴다.
@@ -110,27 +110,7 @@ Orca를 쓰지 않으면 위 개발 흐름(플래너 → Cursor 구현)을 그�
 - worktree는 만들지 않는다. `--worktree current`를 쓴다.
 - 워커 지시문은 읽을 문서, 수정 가능 파일, 금지 사항(dev 서버·build·commit·push·브라우저 조작), 검증(`npx tsc --noEmit`, `npm run lint`), 보고 형식을 포함한다. JW가 브라우저 확인을 지시한 건은 지시문에 에고 라이트 허용과 확인 대상을 적는다.
 - 워커 보고는 그대로 믿지 않는다. 플래너가 코드와 diff로 확인한 뒤 판단한다.
-- 작은 작업의 직접 구현 기준은 `직접 구현과 위임`을 따른다.
-- 워커의 `git commit`·`push`는 금지한다. 커밋·푸시는 플래너가 검토 후 하고 JW에게 사후 보고한다.
 - 이미 열려 있는 채팅 창에는 지시를 넣을 수 없다. 터미널 창은 `worker-start --terminal <핸들>`로 이어붙일 수 있다.
-
----
-
-## 세션 시작 절차 (공통)
-
-AGENTS.md의 `필수 시작 절차`를 따른다. 이 문서에 같은 절차를 따로 적지 않는다.
-
----
-
-## 구현 규칙 (Cursor)
-
-- TASK.json 1건만 작업한다. 범위는 goal, context, scope에 한정한다.
-- scope.out에 해당하는 수정이 필요해 보이면 변경하지 말고 result에 보고한다.
-- 수정할 파일을 작업 전 한 줄로 요약한다.
-- 작업 중 발견한 버그나 개선점은 즉시 고치지 않고 result에 보고한다. BUG 항목 추가는 플래너가 한다.
-- passes는 변경하지 않는다.
-- 커밋·푸시는 AGENTS.md `Task handoff`의 auto_commit 규칙을 따른다.
-- 지시보다 나은 설계나 놓친 리스크가 보이면 반박하고 대안을 제안한다.
 
 ---
 
@@ -139,9 +119,8 @@ AGENTS.md의 `필수 시작 절차`를 따른다. 이 문서에 같은 절차를
 - 플래너: TASK.json의 result와 git diff를 코드 품질 기준으로 검토한다. 기능 동작 테스트는 하지 않는다.
 - tsc·lint 통과나 워커의 자기 보고는 완료 근거가 아니다. 플래너는 diff와 실제 값(바뀐 파일, 저장된 데이터, 출력)을 직접 확인한다.
 - JW: feature_list steps를 브라우저에서 직접 확인한다.
-- "잘 될 것 같다"는 passes: true 사유가 안 된다. steps 전체가 통과하고 JW가 확인한 경우에만 true로 바꾼다.
-- 하나라도 실패하면 passes: false를 유지한다.
-- passes 변경은 파일에 직접 저장하고, 커밋 diff에 해당 줄이 있는지로 확인한다.
+- 입력·권한이 있는 기능의 feature_list steps에는 막혀야 하는 경우(잘못된 입력, 권한 없음 등)를 1개 이상 넣는다.
+- passes는 steps 전체가 통과하고 JW가 확인한 경우에만 true로 바꾸고, 커밋 diff에 그 줄이 있는지 확인한다.
 
 ---
 
@@ -160,11 +139,7 @@ TASK.json의 done에 따른다. 로직이나 구조를 건드리는 작업은 �
 
 ## 세션 종료 절차
 
-1. TASK.json의 status를 done으로, result에 변경 요약·건너뛴 항목과 이유·검증 결과·`git diff --stat` 요약을 기록한다.
-2. 테스트 루프 통과를 확인한다.
-3. 기능 단위 완료·기기/에이전트 전환 시점이면 HANDOFF.md를 덮어쓴다(TASK.json 갱신 후, AGENTS.md `세션 인계`). 작업 도중 중단이 아니면 매번 쓰지 않는다.
-4. 커밋·푸시(HANDOFF.md 포함): AGENTS.md `Task handoff`의 auto_commit 규칙을 따른다.
-5. 지식 아카이브 제출 대상인지 판단한다(AGENTS.md `지식 아카이브`). 볼트에만 쓰며 프로젝트 파일은 바꾸지 않는다.
+작업을 마치면 AGENTS.md `Task handoff`(result 기록·커밋) → `세션 인계` → `지식 아카이브` 순서로 정리한다.
 
 ---
 
@@ -172,10 +147,7 @@ TASK.json의 done에 따른다. 로직이나 구조를 건드리는 작업은 �
 
 검토 중 같은 종류의 실수가 docs/tasks/의 최근 result에서 2회 이상 반복되면 프로젝트에만 해당하는 규칙은 프로젝트의 `CONVENTIONS.md`에 보강하고, 공통 규칙이 필요하면 JW에게 harness-template 수정을 제안한다. 공통 파일(`HARNESS.md`·`AGENTS.md`·`CLAUDE.md`·`stacks/*.md`)은 프로젝트에서 직접 고치지 않는다.
 
-- 특정 API 응답 구조 오해
-- Supabase RLS·Auth 실수
-- 컴포넌트 구조 반복 오해
-- 같은 종류의 실수 (try/catch 누락, import 경로 오류 등)
+새 규칙을 넣기 전에 기존 규칙을 지우거나 합칠 수 있는지 먼저 본다. 1회 사건은 규칙으로 만들지 않고 result나 decisions.tsv에 관찰로만 남긴다.
 
 보강할 때는 문구보다 훅·lint·스크립트처럼 자동으로 막는 방법을 먼저 검토한다. 자동화할 수 없는 규칙만 문서에 쓰고, 실패 예시를 함께 적는다.
 
