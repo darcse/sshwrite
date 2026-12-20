@@ -1,3 +1,6 @@
 {
-  "regions": ["icn1"]
+  "regions": [
+    "icn1"
+  ],
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':!docs' ':!feature_list' ':!TASK.json' ':!HANDOFF.md' ':!AGENTS.md' ':!HARNESS.md' ':!CLAUDE.md' ':!CONVENTIONS.md' ':!stacks'"
 }
