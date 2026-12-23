@@ -112,6 +112,7 @@ YYMMDD_HHMM (type): 설명
 - 작업 지시는 레포 루트의 `TASK.json`에 있다. "TASK.json 읽고 구현해"라는 요청을 받으면 `goal`, `context`, `scope`, `done`을 읽고 그대로 구현한다.
 - `goal`·`context`·`scope`·`done`은 수정하지 않는다. 갱신하는 필드는 `status`와 `result`뿐이다. 착수 시 `in_progress`, 완료 시 `done`, 막히면 `blocked`와 이유를 기록한다.
 - `result`에는 변경 요약, 건너뛴 항목과 이유, 검증 결과(`npx tsc --noEmit`, `npm run lint`, 필요 시 `npm run build:check`), `git diff --stat` 요약을 적는다.
+- `result`에 아직 약한 부분과 확인하지 못한 것을 적는다. 없으면 `없음`.
 - 수정할 파일을 작업 전 한 줄로 요약한다.
 - 작업 중 발견한 버그나 개선점은 즉시 고치지 않고 `result`에 보고한다. BUG 항목 추가는 플래너가 한다.
 - `scope.out`에 해당하는 수정이 필요해 보이면 변경하지 말고 `result`에 보고한다.
