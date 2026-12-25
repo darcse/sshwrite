@@ -4,11 +4,6 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
----
-description:
-alwaysApply: true
----
-
 # AGENTS.md — 공통 에이전트 행동 규칙
 
 > 프로젝트별 스택·DB·도메인 정보는 CONVENTIONS.md 참조.
@@ -27,7 +22,7 @@ alwaysApply: true
 5. `stacks/*.md` — CONVENTIONS.md의 `적용 스택 규칙`에 나열된 파일만
 6. `TASK.json`과 `docs/tasks/`의 최근 파일 — 현재·이전 작업 내용. `status`가 `in_progress`면 이어받고, `todo`면 착수한다. `done`·`blocked`면 HANDOFF.md의 "다음 첫 액션"을 따르고, 없으면 JW에게 다음 작업을 묻는다
 7. `feature_list/` — 현재 passes: false 항목 파악
-8. JW가 띄운 개발 서버 접속 주소 확인 — 모르면 물어본다. 직접 실행·종료하지 않는다
+8. 개발 서버 접속 주소 — 서버 확인이 필요한 작업일 때만 확인하고, 모르면 그때 묻는다. 직접 실행·종료하지 않는다
 
 ---
 
