@@ -2,7 +2,7 @@
 > - `docs/tasks/` 전체를 읽지 않고 `reason`·`origin`·`result` 첫 줄만 추출한다(대량 읽기는 AGENTS.md의 토큰 경고 규칙을 따른다).
 > - "확인하지 못한 것" 절은 필수다.
 > - 기존 `*-progress.txt`는 보관만 하고 새로 쓰지 않는다.
-> - 커밋 훅: sync.sh가 설치하는 `commit-msg` 훅은 `회고 등급: standard`인 프로젝트에서만 동작한다. TASK 필드는 커밋 제목에 TASK.json의 id가 있을 때만 본다. `커밋 형식: scoped`를 선언한 프로젝트는 그 형식으로 검사한다. 기본은 경고만 하고 커밋 메시지에 `Harness-Warning:` 트레일러를 남긴다(`HARNESS_HOOK_MODE=block`이면 차단).
+> - 커밋 훅: sync.sh가 설치하는 `commit-msg` 훅은 모든 등급에서 `implementer`를 점검하고, 나머지는 `회고 등급: standard`인 프로젝트에서만 점검한다. TASK 필드는 커밋 제목에 TASK.json의 id가 있을 때만 본다(`implementer`는 TASK.json이 커밋에 포함됐을 때도 본다). `커밋 형식: scoped`를 선언한 프로젝트는 그 형식으로 검사한다. 기본은 경고만 하고 커밋 메시지에 `Harness-Warning:` 트레일러를 남긴다(`HARNESS_HOOK_MODE=block`이면 차단).
 
 # 회고 — {프로젝트명}
 
