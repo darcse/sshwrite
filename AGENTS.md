@@ -22,7 +22,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 5. `stacks/*.md` — CONVENTIONS.md의 `적용 스택 규칙`에 나열된 파일만
 6. `TASK.json`과 `docs/tasks/`의 최근 파일 — 현재·이전 작업 내용. `status`가 `in_progress`면 이어받고, `todo`면 착수한다. `done`·`blocked`면 HANDOFF.md의 "다음 첫 액션"을 따르고, 없으면 JW에게 다음 작업을 묻는다
 7. `feature_list/` — 현재 passes: false 항목 파악
-8. 개발 서버 접속 주소 — 서버 확인이 필요한 작업일 때만 확인하고, 모르면 그때 묻는다. 직접 실행·종료하지 않는다
+8. 개발 서버 접속 주소 — 서버 확인이 필요한 작업일 때만 확인하고, 모르면 그때 묻는다. JW의 지시 없이 직접 실행·종료하지 않는다
 
 ---
 
@@ -51,7 +51,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - 개발 서버는 JW가 Tauri 런처로 따로 띄우며, 여러 프로젝트가 서로 다른 포트에서 동시에 실행될 수 있다.
 - 에이전트가 직접 시작하지 않은 node/next 프로세스는 포트와 무관하게 종료하지 않는다. `kill`, `pkill`, `killall`, `lsof` 기반 종료, 포트 비우기를 모두 금지한다.
-- `npm run dev`를 새로 실행하지 않는다. 서버 확인이 필요하면 JW에게 접속 주소를 물어 그 서버를 사용한다.
+- `npm run dev`는 JW가 그 대화에서 지시했을 때만 플래너가 `JW_DEV_OK=1 npm run dev`로 백그라운드 실행한다. 이미 떠 있는 서버가 있으면 새로 띄우지 않고 알린다. 종료는 자기가 띄운 서버만, 실행한 백그라운드 작업을 중지하는 방식으로 한다. 서버 확인이 필요하면 JW에게 접속 주소를 물어 그 서버를 사용한다.
 - 응답 없는 서버는 JW에게 보고하고 기다린다. 화면이 갱신되지 않아 보여도 재시작하지 말고 JW에게 보고한다.
 - 코드 검증은 `npx tsc --noEmit`과 `npm run lint`를 우선 사용한다. Next 컴파일 검증은 `npm run build:check`만 사용한다. 실행 중인 개발 서버의 `.next`를 덮어쓰는 `npm run build`는 쓰지 않는다.
 
